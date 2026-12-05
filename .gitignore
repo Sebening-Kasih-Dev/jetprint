@@ -1,0 +1,64 @@
+# Dependency directories
+node_modules/
+
+# Compilation outputs
+dist/
+
+# Electron Packaged App outputs
+dist-app/
+out/
+
+# Log files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS-specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE and editors settings
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local config & secrets (repo publik: jangan pernah commit nilai asli)
+config.json
+config.json.*
+!config.json.example
+.env
+.env.*
+*.pem
+*.pfx
+*.p12
+.claude/settings.local.json
+
+# Dokumen internal (spec, plan, mockup, checklist): hanya lokal
+docs/
+
+# Artefak lama dan hasil build/CI
+*.xpi
+temp_prints/
+release-notes.md
+coverage/
+*.tsbuildinfo
+.eslintcache
+blob-report/
+*.tgz
+
+# Plan execution workspace
+.superpowers/
+test-results/
+playwright-report/

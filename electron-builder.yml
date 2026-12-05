@@ -1,0 +1,34 @@
+appId: com.sebeningkasihdev.jetprint
+productName: JetPrint
+copyright: Copyright © 2026 Sebening-Kasih-Dev
+directories:
+  output: dist-app
+files:
+  - dist/**/*
+  - package.json
+# Locale Chromium lain (~40 MB) tidak dipakai: JetPrint tidak menampilkan UI bawaan Chromium.
+electronLanguages:
+  - en-US
+  - id
+publish:
+  provider: github
+  owner: Sebening-Kasih-Dev
+  repo: jetprint
+  releaseType: release
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  # One-click per-user: terpasang di %LOCALAPPDATA%\Programs tanpa halaman pilihan dan tanpa UAC,
+  # jadi auto-update tidak pernah butuh admin. (Mode assisted selalu menawarkan "semua pengguna".)
+  oneClick: true
+  perMachine: false
+  # Hanya saat uninstall sungguhan; update tidak menyentuh AppData (config.json tetap).
+  deleteAppDataOnUninstall: true
+  include: build/installer.nsh
+  artifactName: JetPrint-Setup-${version}.${ext}
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: JetPrint

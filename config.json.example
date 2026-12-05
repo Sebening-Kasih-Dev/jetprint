@@ -1,0 +1,7 @@
+{
+  "activePrinter": "Nama Printer di Windows",
+  "secretToken": "ganti-dengan-token-acak-yang-panjang",
+  "minimizeToTray": true,
+  "startOnBoot": true,
+  "locationName": "Nama Lokasi"
+}

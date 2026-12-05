@@ -1,0 +1,57 @@
+{
+  "name": "jetprint",
+  "version": "1.0.0",
+  "description": "Silent local print bridge for web apps",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json && tailwindcss -i src/renderer/style.css -o dist/renderer/style.css --minify && node scripts/build-renderer.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run --project unit --project unit-dom --project integration",
+    "test:unit": "vitest run --project unit --project unit-dom",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test --project e2e",
+    "test:soak": "playwright test --project soak",
+    "dev": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --win --publish never",
+    "release": "node scripts/release.mjs",
+    "prebuild": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@iconify-json/tabler": "^1.2.49",
+    "@iconify/tailwind4": "^1.2.3",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^24.19.4",
+    "@types/supertest": "^7.2.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "eslint": "^10.16.0",
+    "flyonui": "^2.4.1",
+    "git-cliff": "^2.14.2",
+    "happy-dom": "^21.0.4",
+    "supertest": "^7.3.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "electron-winstaller": false,
+    "@parcel/watcher": false,
+    "fsevents": false
+  },
+  "license": "MIT",
+  "repository": "github:Sebening-Kasih-Dev/jetprint",
+  "author": "Sebening-Kasih-Dev",
+  "homepage": "https://github.com/Sebening-Kasih-Dev/jetprint#readme"
+}

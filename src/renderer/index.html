@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="jetprint">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'">
+  <title>JetPrint</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="h-screen flex flex-col overflow-hidden bg-win-bg text-base-content font-sans antialiased">
+
+  <!-- Bar atas -->
+  <header class="h-12 shrink-0 flex items-center gap-2.5 px-4">
+    <div class="size-[22px] rounded-[5px] bg-[#005fb8] text-white grid place-items-center">
+      <span class="icon-[tabler--printer] size-3.5"></span>
+    </div>
+    <span class="font-semibold text-[14px]">JetPrint</span>
+    <div class="ms-auto flex items-center gap-0.5">
+      <button type="button" id="btnCopyError" class="wicon" title="Salin log error untuk tiket bantuan">
+        <span class="icon-[tabler--clipboard-text] size-[18px]"></span>
+      </button>
+      <button type="button" id="btnSettings" class="wicon" title="Pengaturan" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings-modal" data-overlay="#settings-modal">
+        <span class="icon-[tabler--settings] size-[18px]"></span>
+      </button>
+      <button type="button" class="wicon" title="Bantuan" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-modal" data-overlay="#help-modal">
+        <span class="icon-[tabler--help] size-[18px]"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 min-h-0 flex flex-col gap-3 px-4 pb-3">
+
+    <!-- InfoBar: update -->
+    <div id="updateBar" class="infobar bg-[#eff4f9] border-[#dae6f2] hidden">
+      <span class="icon-[tabler--circle-arrow-down-filled] size-4 text-[#005fb8] shrink-0"></span>
+      <span><span class="font-semibold">Pembaruan tersedia</span>&nbsp; <span id="updateText"></span></span>
+      <button type="button" id="btnReleaseNotes" class="wlink ms-1">Lihat perubahan</button>
+      <button type="button" id="btnInstall" class="wbtn wbtn-primary ms-auto h-7">Mulai ulang &amp; perbarui</button>
+    </div>
+
+    <!-- InfoBar: token -->
+    <div id="tokenBar" class="infobar bg-[#fff4ce] border-[#f5e3a6] hidden">
+      <span class="icon-[tabler--alert-triangle-filled] size-4 text-[#9d5d00] shrink-0"></span>
+      <span><span class="font-semibold">Token belum diatur</span>&nbsp; Situs lain di PC ini bisa mengirim perintah cetak.</span>
+      <button type="button" id="btnSetToken" class="wbtn ms-auto h-7" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings-modal" data-overlay="#settings-modal">Atur token</button>
+    </div>
+
+    <!-- Kartu cetak (pusat perhatian) -->
+    <section class="surface overflow-hidden shadow-[0_2px_8px_rgb(0_0_0/0.06)]">
+      <div id="hero" class="relative px-7 pt-7 pb-6 flex items-center gap-5">
+        <div id="heroIcon" class="relative size-16 rounded-2xl grid place-items-center shrink-0 text-white shadow-[0_4px_14px_rgb(0_0_0/0.15)]">
+          <span id="heroGlyph" class="size-8"></span>
+          <span id="heroDot" class="absolute -bottom-1 -right-1 size-4 rounded-full ring-[3px] ring-white"></span>
+        </div>
+        <div class="min-w-0">
+          <div id="heroTitle" class="text-[26px] font-semibold leading-tight tracking-[-0.01em]"></div>
+          <div id="heroSub" class="text-win-muted mt-1 text-[13.5px]"></div>
+        </div>
+        <button type="button" id="btnTestPrint" class="wbtn wbtn-primary ms-auto h-10 px-5 text-[14px] disabled:opacity-50 disabled:pointer-events-none" aria-haspopup="dialog" aria-expanded="false" aria-controls="test-modal" data-overlay="#test-modal" disabled>
+          <span class="icon-[tabler--printer] size-[18px]"></span> Test print
+        </button>
+      </div>
+
+      <div class="px-7 pb-6">
+        <div class="flex items-center mb-2">
+          <span class="text-[12px] font-semibold text-win-muted">Printer cadangan</span><span class="text-[12px] text-win-muted ms-2">Dipakai jika WebApp tidak menyebut printer</span>
+          <button type="button" id="btnReload" class="wlink ms-auto text-[12px] flex items-center gap-1">
+            <span class="icon-[tabler--refresh] size-3.5"></span> Muat ulang
+          </button>
+        </div>
+        <div id="printers" class="grid grid-cols-3 gap-2.5 max-h-[130px] overflow-y-auto" role="radiogroup" aria-label="Printer cadangan"></div>
+      </div>
+
+      <div class="border-t border-win-stroke bg-[#fafafa] px-7 h-10 flex items-center gap-5 text-[12px] text-win-muted">
+        <span class="flex items-center gap-1.5"><span class="icon-[tabler--clock] size-3.5"></span><span id="lastPrint">Belum ada cetakan</span></span>
+        <span class="flex items-center gap-1.5"><span class="icon-[tabler--plug-connected] size-3.5"></span>localhost:8686</span>
+      </div>
+    </section>
+
+    <!-- Aktivitas (tenang) -->
+    <section class="flex-1 min-h-0 flex flex-col">
+      <div class="flex items-center h-7 px-1">
+        <span class="text-[12px] font-semibold text-win-muted">Aktivitas terbaru</span>
+      </div>
+      <ul id="activity" class="flex-1 min-h-0 overflow-y-auto"></ul>
+    </section>
+  </main>
+
+  <!-- Status bar -->
+  <footer class="h-7 shrink-0 flex items-center gap-4 px-4 border-t border-win-stroke text-[12px] text-win-muted">
+    <span class="flex items-center gap-1.5"><span id="serverDot" class="size-1.5 rounded-full bg-[#a0a0a0]"></span><span id="serverText">Memulai…</span></span>
+    <span id="locationText" class="hidden"></span>
+    <span id="tokenStatus"></span>
+    <span id="versionText" class="ms-auto"></span>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-10 left-1/2 -translate-x-1/2 items-center gap-2 px-3.5 h-9 rounded-md bg-[#1b1b1b] text-white text-[13px] shadow-lg" role="status" aria-live="polite">
+    <span id="toastIcon" class="icon-[tabler--check] size-4"></span><span id="toastText"></span>
+  </div>
+
+  <!-- Dialog Pengaturan -->
+  <div id="settings-modal" class="overlay modal modal-middle overlay-open:opacity-100 overlay-open:duration-200 hidden" role="dialog" tabindex="-1" aria-labelledby="settings-title">
+    <div class="modal-dialog max-w-[460px] overlay-open:opacity-100 overlay-open:duration-200">
+      <div class="modal-content rounded-lg border border-black/10 shadow-2xl p-0 overflow-hidden">
+        <div class="px-6 pt-6 pb-5 flex flex-col gap-4">
+          <h3 id="settings-title" class="text-[20px] font-semibold">Pengaturan</h3>
+          <label class="flex flex-col gap-1.5">
+            <span>Token keamanan</span>
+            <div class="relative">
+              <input type="password" id="cfgToken" class="winput pe-9" placeholder="Samakan dengan token di WebApp" autocomplete="off" spellcheck="false">
+              <button type="button" id="btnToggleToken" class="absolute right-1 top-1 size-6 grid place-items-center rounded hover:bg-black/5" title="Tampilkan">
+                <span id="toggleTokenIcon" class="icon-[tabler--eye] size-4 text-win-muted"></span>
+              </button>
+            </div>
+            <span class="text-[12px] text-win-muted">Kosongkan untuk mematikan pengecekan token (tidak disarankan).</span>
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span>Nama lokasi</span>
+            <input type="text" id="cfgLocation" class="winput" maxlength="100" placeholder="Contoh: Loket Pendaftaran 1">
+          </label>
+          <div class="rounded-md border border-win-stroke divide-y divide-[var(--color-win-stroke)]">
+            <label class="flex items-center gap-3 px-3.5 py-3">
+              <span class="flex-1">
+                <span class="block">Sembunyikan ke tray saat ditutup</span>
+                <span class="block text-[12px] text-win-muted">Cetak tetap berjalan di latar belakang</span>
+              </span>
+              <input type="checkbox" id="cfgTray" class="switch switch-primary switch-sm">
+            </label>
+            <label class="flex items-center gap-3 px-3.5 py-3">
+              <span class="flex-1">
+                <span class="block">Jalankan saat Windows menyala</span>
+                <span class="block text-[12px] text-win-muted">Langsung tersembunyi di tray</span>
+              </span>
+              <input type="checkbox" id="cfgBoot" class="switch switch-primary switch-sm">
+            </label>
+          </div>
+        </div>
+        <div class="bg-win-bg border-t border-win-stroke px-6 py-4 grid grid-cols-2 gap-2">
+          <button type="button" id="btnSaveSettings" class="wbtn wbtn-primary" data-overlay="#settings-modal">Simpan</button>
+          <button type="button" class="wbtn" data-overlay="#settings-modal">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog Bantuan -->
+  <div id="help-modal" class="overlay modal modal-middle overlay-open:opacity-100 overlay-open:duration-200 hidden" role="dialog" tabindex="-1" aria-labelledby="help-title">
+    <div class="modal-dialog max-w-[520px] overlay-open:opacity-100 overlay-open:duration-200">
+      <div class="modal-content rounded-lg border border-black/10 shadow-2xl p-0 overflow-hidden">
+        <div class="px-6 pt-6 pb-5 flex flex-col gap-4 max-h-[60vh] overflow-y-auto">
+          <h3 id="help-title" class="text-[20px] font-semibold">Bantuan</h3>
+          <div>
+            <div class="font-semibold mb-1">Cara kerja</div>
+            <p class="text-win-muted">WebApp mengirim dokumen ke JetPrint di PC ini. JetPrint memilih printer sesuai dokumen, lalu mencetak tanpa dialog.</p>
+          </div>
+          <div>
+            <div class="font-semibold mb-1">Pemasangan</div>
+            <ol class="list-decimal ps-5 text-win-muted space-y-0.5">
+              <li>Buka Pengaturan, isi token yang sama dengan WebApp.</li>
+              <li>Pilih printer cadangan, lalu tekan Test print.</li>
+              <li>Jika Chrome meminta izin akses jaringan lokal untuk WebApp, pilih Izinkan.</li>
+            </ol>
+          </div>
+          <div>
+            <div class="font-semibold mb-1">Jika ada masalah</div>
+            <ul class="list-disc ps-5 text-win-muted space-y-0.5">
+              <li>Printer tidak muncul: pastikan driver terpasang, lalu tekan tombol muat ulang.</li>
+              <li>Logo tidak tercetak: gambar di template WebApp harus data URI atau URL https lengkap.</li>
+              <li>Cetak dari WebApp tidak sampai ke JetPrint (tidak ada di Aktivitas): izin akses jaringan lokal di browser mungkin terblokir. Klik ikon di kiri alamat WebApp → 'Apps on device' / 'Local network access' → Izinkan, lalu muat ulang halaman.</li>
+              <li>Masih gagal: tekan ikon <span class="icon-[tabler--clipboard-text] size-3.5 align-[-2px]"></span> lalu tempel di tiket bantuan.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="bg-win-bg border-t border-win-stroke px-6 py-4 flex justify-end">
+          <button type="button" class="wbtn wbtn-primary w-28" data-overlay="#help-modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog konfirmasi test print -->
+  <div id="test-modal" class="overlay modal modal-middle overlay-open:opacity-100 overlay-open:duration-200 hidden" role="dialog" tabindex="-1" aria-labelledby="test-title">
+    <div class="modal-dialog max-w-[400px] overlay-open:opacity-100 overlay-open:duration-200">
+      <div class="modal-content rounded-lg border border-black/10 shadow-2xl p-0 overflow-hidden">
+        <div class="px-6 pt-6 pb-5 flex flex-col gap-4">
+          <h3 id="test-title" class="text-[20px] font-semibold">Cetak halaman uji?</h3>
+          <div class="flex items-center gap-3 rounded-md border border-win-stroke bg-[#fafafa] px-3.5 py-3">
+            <span class="size-10 rounded-md bg-[#005fb8] text-white grid place-items-center shrink-0"><span class="icon-[tabler--printer] size-5"></span></span>
+            <div class="min-w-0">
+              <div id="testPrinterName" class="font-semibold truncate"></div>
+              <div class="text-[12px] text-win-muted">Printer cadangan</div>
+            </div>
+          </div>
+          <p class="text-win-muted">Satu halaman kecil berisi nama printer, waktu, dan versi JetPrint akan dicetak. Pastikan kertas sudah terpasang.</p>
+        </div>
+        <div class="bg-win-bg border-t border-win-stroke px-6 py-4 grid grid-cols-2 gap-2">
+          <button type="button" id="btnConfirmTest" class="wbtn wbtn-primary" data-overlay="#test-modal">Cetak</button>
+          <button type="button" class="wbtn" data-overlay="#test-modal">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./overlay.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
